@@ -1,46 +1,65 @@
 <h1 align="center">Push Bot Landing</h1>
 
 <p align="center">
-  <strong>커리어를 위한 AI 에이전트 iPhone 앱, Push Bot의 원페이지 랜딩</strong>
+  <strong>push.devcyjoon.tech: Push Bot 소개, 초대 링크, 약관, 고객 지원</strong>
 </p>
 
 <p align="center">
-  HTML · Tailwind CSS v4 · Pretendard
+  Cloudflare Workers · Tailwind CSS v4 · Pretendard
 </p>
 
 ---
 
 ## 프로젝트 소개
 
-Push Bot은 채용 공고를 읽고 내 경험을 분석해 이력서·자기소개서를 쓰고 고치며, 지원 현황과 일정, 자료를 한곳에서 관리하는 AI 에이전트 앱입니다. 이 저장소는 Push Bot 소개 랜딩 페이지로, 프레임워크 없이 `index.html` 단일 파일로 구현했습니다. 앱스토어 출시 전이라 다운로드 링크 대신 출시 준비 상태를 안내합니다.
+Push Bot은 취업 준비를 맡기는 AI 비서 iPhone 앱이에요. 이 저장소는 `push.devcyjoon.tech`에서 앱을 소개하고 초대 링크, 약관, 고객 지원, PushBot 안내를 보여 줘요. 채용 사이트는 `personal.push.devcyjoon.tech`와 `company.push.devcyjoon.tech`에 있고, 예전 주소는 그쪽으로 302로 보내요.
 
 ## 이 프로젝트에서 보여주는 것
 
-- **디자인 시스템** — ink/paper/시안 액센트 토큰, 스쿼클·필 컨트롤, 그리드·노이즈 디테일을 `@theme`으로 선언. 근거는 [DESIGN.md](DESIGN.md)에 문서화
-- **실제 제품 화면** — 앱 릴리스 스크린샷 5장을 WebP로 변환해 기능 섹션마다 배치
-- **접근성** — `lang="ko"` 시맨틱 마크업, 스킵 링크, `:focus-visible` 아웃라인, `prefers-reduced-motion` 대응, `details/summary` 기반 모바일 메뉴·FAQ
-- **한국어 UX 카피** — 해요체로 기능·요금제·FAQ를 짧게 정리
-- **정직한 출시 안내** — 가짜 App Store 링크 대신 비활성 CTA로 출시 준비 상태를 표시
+- **원본과 한 글자도 다르지 않은 약관** — 정해 둔 커밋의 원본에서 생성하고, 테스트가 다시 생성해 비교해요
+- **시행 상태에 따른 버전** — 서버가 알려 주는 상태로 버전을 고르고, 상태를 못 읽어도 페이지가 열려요
+- **외부 요청 없는 페이지** — 글꼴, 스타일, 그림을 모두 같은 주소에서 받아요
+- **접근성** — 320~1920px, 글자 200%, 키보드, axe 검사를 Chromium과 WebKit에서 확인해요
+- **옮기기 안전장치** — `compare-live`가 지금 사이트와 주소별 상태, 형식, 캐시, 글을 비교해요
 
 ## 스택
 
-- **정적 원페이지** — 빌드 도구·백엔드 없이 단일 HTML
-- **Tailwind CSS v4** — `@tailwindcss/browser` + 인라인 디자인 토큰
-- **Pretendard Variable + JetBrains Mono**
+- **Worker + 정적 파일** — 프레임워크 없이 `worker/`와 작은 빌드 스크립트
+- **Tailwind CSS v4** 명령줄 빌드, **Pretendard**는 쓰는 글자만 담아요
+- **node --test**, **Playwright**
 
 ## 파일 구조
 
 ```
-index.html          # 랜딩 페이지
-DESIGN.md           # 디자인 토큰과 레이아웃 문법
-assets/
-  app-icon.webp     # 앱 아이콘 (PNG 폴백 포함)
-  promo-*.webp      # 기능별 앱 스크린샷 5장
+worker/index.js     # 주소, 헤더, 시행 상태
+src/                # 페이지, 스타일, 초대 스크립트
+generated/          # push-fe, fo-web에서 만든 글 (손으로 고치지 않아요)
+public/             # 그림, 글꼴, robots, sitemap
+scripts/            # build, texts, fonts, compare-live, release
+test/, e2e/         # 테스트
 ```
 
 ## 로컬에서 보기
 
 ```sh
-python3 -m http.server 4173
-# http://localhost:4173
+npm ci
+npm run dev             # http://127.0.0.1:8787
+npm test
+npm run test:e2e        # 처음 한 번: npx playwright install chromium webkit
 ```
+
+## 약관과 지원 글 바꾸기
+
+1. `generated/pins.json`의 커밋을 바꿔요.
+2. `npm run texts`를 실행해요.
+3. 새 글자가 생겼으면 `npm run fonts`를 실행해요. `pip install fonttools brotli`가 필요해요.
+
+## 배포
+
+```sh
+npm run release -- --dry-run   # 배포 직전까지 확인
+npm run release                # 작업 폴더가 깨끗하고, origin/develop이며, GitHub 검사가 통과했을 때만 배포
+npm run compare-live -- <주소>  # push.devcyjoon.tech와 비교
+```
+
+배포 뒤 모든 응답의 `x-release` 헤더가 커밋 id인지 확인하고, 되돌리는 명령을 출력해요.
