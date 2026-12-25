@@ -10,8 +10,7 @@
     "test:e2e": "playwright test",
     "texts": "node scripts/sync-texts.mjs",
     "fonts": "node scripts/sync-fonts.mjs",
-    "compare-live": "node scripts/compare-live.mjs",
-    "release": "node scripts/release.mjs"
+    "compare-live": "node scripts/compare-live.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",

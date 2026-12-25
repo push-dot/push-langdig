@@ -639,7 +639,7 @@ var privacyPolicy = (operator) => ({
   ]
 });
 
-// ../../../../../../../Users/cyjoon/orca/workspaces/push-langdig/landing/node_modules/es-hangul/dist/index.mjs
+// node_modules/es-hangul/dist/index.mjs
 var _JASO_HANGUL_NFD = [..."각힣".normalize("NFD")].map((char) => char.charCodeAt(0));
 var COMPLETE_HANGUL_START_CHARCODE = "가".charCodeAt(0);
 var COMPLETE_HANGUL_END_CHARCODE = "힣".charCodeAt(0);

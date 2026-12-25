@@ -35,7 +35,7 @@ worker/index.js     # 주소, 헤더, 시행 상태
 src/                # 페이지, 스타일, 초대 스크립트
 generated/          # push-fe, fo-web에서 만든 글 (손으로 고치지 않아요)
 public/             # 그림, 글꼴, robots, sitemap
-scripts/            # build, texts, fonts, compare-live, release
+scripts/            # build, texts, fonts, compare-live, release (배포 단계)
 test/, e2e/         # 테스트
 ```
 
@@ -56,11 +56,9 @@ npm run test:e2e        # 처음 한 번: npx playwright install chromium webkit
 
 ## 배포
 
+배포는 GitHub Actions의 `Deploy`가 해요. `main`에 올리거나 `main`에서 직접 실행하면, 테스트를 모두 통과한 뒤에 배포해요. Cloudflare 키(`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`)는 배포 단계만 받아요. 배포 뒤에는 모든 응답의 `x-release` 헤더가 커밋 id인지 확인하고, 되돌리는 명령을 실행 요약에 남겨요. 도메인은 여기서 붙이지 않아요.
+
 ```sh
-npm run release -- --dry-run   # 배포 직전까지 확인
-npm run release                # 작업 폴더가 깨끗하고, origin/develop이며, GitHub 검사가 통과했을 때만 배포
 npm run compare-live -- <주소>  # push.devcyjoon.tech와 비교
 npm run compare-live -- https://push.devcyjoon.tech https://personal.push.devcyjoon.tech  # 도메인을 옮긴 뒤
 ```
-
-배포 뒤 모든 응답의 `x-release` 헤더가 커밋 id인지 확인하고, 되돌리는 명령을 출력해요.

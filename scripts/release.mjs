@@ -1,28 +1,38 @@
-// npm run release [-- --dry-run]. Deploys what is on origin/develop with green checks, from this Mac.
+// The two steps of .github/workflows/deploy.yml: `deploy` (has the Cloudflare key) and `check` (has none).
 import { execFileSync } from 'node:child_process'
+import { appendFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-export const refusals = ({ status, head, develop, checks }) => [
-  ...(status ? ['the working tree is not clean'] : []),
-  ...(head === develop ? [] : ['HEAD is not origin/develop']),
-  ...(checks.length && checks.every((check) => check.status === 'completed' && ['success', 'skipped', 'neutral'].includes(check.conclusion))
-    ? []
-    : ['the GitHub checks of this commit are not all green']),
-]
+export const wayBack = (deployments) => {
+  const latest = [...deployments].sort((a, b) => a.created_on.localeCompare(b.created_on)).at(-1)
+  const id = latest?.versions?.[0]?.version_id
+  return id ? `npx wrangler rollback ${id}` : 'first deploy: there is no earlier version (npx wrangler delete removes the Worker)'
+}
 
 const LIVE_PATHS = ['/', '/terms', '/privacy', '/support', '/bot', '/invite/ABCD1234', '/.well-known/apple-app-site-association']
 
-const run = (command, args) => execFileSync(command, args, { encoding: 'utf8' }).trim()
-const show = (command, args) => execFileSync(command, args, { stdio: 'inherit' })
-const attempt = (command, args, fallback) => {
+const wrangler = (...args) => execFileSync('npx', ['wrangler', ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
+const toFile = (name, line) => process.env[name] && appendFileSync(process.env[name], `${line}\n`)
+
+const deploy = (sha) => {
+  let before = []
   try {
-    return run(command, args)
-  } catch {
-    return fallback
+    before = JSON.parse(wrangler('deployments', 'list', '--json'))
+  } catch (error) {
+    console.log(`no earlier deployments read: ${error.message}`)
   }
+  // Written before the deploy, so it is in the summary whatever happens next.
+  const back = `Way back: \`${wayBack(before)}\``
+  toFile('GITHUB_STEP_SUMMARY', back)
+  console.log(back)
+  const output = wrangler('deploy', '--var', `RELEASE:${sha}`)
+  console.log(output)
+  const url = output.match(/https:\/\/\S+\.workers\.dev/)?.[0]
+  if (!url) throw new Error('wrangler printed no workers.dev address')
+  toFile('GITHUB_OUTPUT', `url=${url}`)
 }
 
-const liveCheck = async (base, sha) => {
+const check = async (base, sha) => {
   for (let tries = 0; ; tries += 1) {
     const bad = []
     for (const path of LIVE_PATHS) {
@@ -30,45 +40,20 @@ const liveCheck = async (base, sha) => {
       const release = response.headers.get('x-release')
       if (response.status !== 200 || release !== sha) bad.push(`${path}: ${response.status}, release ${release}`)
     }
-    if (!bad.length) return
-    if (tries === 5) throw new Error(`live check failed\n${bad.join('\n')}`)
+    if (!bad.length) break
+    if (tries === 11) throw new Error(`live check failed\n${bad.join('\n')}`)
     await new Promise((resolve) => setTimeout(resolve, 5000))
   }
+  toFile('GITHUB_STEP_SUMMARY', `Live: ${base} answers with ${sha}`)
+  console.log(`live: ${base} answers with ${sha}`)
 }
 
-const main = async () => {
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
   process.chdir(fileURLToPath(new URL('..', import.meta.url)))
-  const dry = process.argv.includes('--dry-run')
-  run('git', ['fetch', '-q', 'origin', 'develop'])
-  const head = run('git', ['rev-parse', 'HEAD'])
-  const found = refusals({
-    status: run('git', ['status', '--porcelain']),
-    head,
-    develop: run('git', ['rev-parse', 'origin/develop']),
-    checks: JSON.parse(attempt('gh', ['api', `repos/{owner}/{repo}/commits/${head}/check-runs`, '--jq', '.check_runs'], '[]')),
-  })
-  for (const reason of found) console.log(`${dry ? 'would refuse' : 'refused'}: ${reason}`)
-  if (found.length && !dry) process.exit(1)
-
-  show('npm', ['ci'])
-  show('npm', ['test'])
-  show('npm', ['run', 'test:e2e'])
-
-  const deploy = ['wrangler', 'deploy', '--var', `RELEASE:${head}`]
-  if (dry) {
-    show('npx', [...deploy, '--dry-run'])
-    console.log(`dry run: stopped before the deploy of ${head}`)
-    return
-  }
-  const before = JSON.parse(attempt('npx', ['wrangler', 'deployments', 'list', '--json'], '[]')).at(-1)?.versions?.[0]?.version_id
-  const output = run('npx', deploy)
-  console.log(output)
-  const back = before ? `npx wrangler rollback ${before}` : 'first deploy: there is no earlier version. npx wrangler delete'
-  console.log(`way back: ${back}`)
-  const base = process.env.LIVE_URL ?? output.match(/https:\/\/\S+\.workers\.dev/)?.[0]
-  if (!base) throw new Error('no address to check; set LIVE_URL')
-  await liveCheck(base, head)
-  console.log(`live: ${base} answers with ${head}\nway back: ${back}`)
+  const [step] = process.argv.slice(2)
+  const sha = process.env.GITHUB_SHA
+  if (!sha) throw new Error('GITHUB_SHA is not set: releases run in GitHub Actions')
+  if (step === 'deploy') deploy(sha)
+  else if (step === 'check') await check(process.env.LIVE_URL, sha)
+  else throw new Error('usage: release.mjs deploy|check')
 }
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) await main()
