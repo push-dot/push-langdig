@@ -195,6 +195,8 @@ test('a failed status request is logged once in five minutes, without address or
   const warn = t.mock.method(console, 'warn', () => {})
   const { releaseStatus } = await import('../worker/index.js')
   const url = 'http://127.0.0.1:1/legal'
-  for (const now of [10_000_000, 10_060_000, 10_301_000]) await releaseStatus(url, now)
+  down = true
+  for (const now of [1e14, 1e14 + 60_000, 1e14 + 301_000]) await releaseStatus(url, now)
+  down = false
   assert.deepEqual(warn.mock.calls.map((call) => call.arguments), [['legal status request failed'], ['legal status request failed']])
 })
