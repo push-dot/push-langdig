@@ -13,7 +13,7 @@ export const landingParts = (app = APP_STORE_URL) => {
     return [
       `상호 ${o.tradeName} · 대표자 ${o.representative} · 사업자등록번호 ${o.businessNumber}`,
       `통신판매업 신고번호 ${o.mailOrderNumber}`,
-      `주소 ${o.address} · 대표전화 ${o.phone}`,
+      `주소 ${o.address} · 대표전화 <span class="whitespace-nowrap">${o.phone}</span>`,
       `이메일 ${o.contactEmail}`,
       '호스팅서비스 제공자 Cloudflare, Inc., HOSTINGER PTE LTD',
     ].join('<br>\n')
@@ -157,16 +157,16 @@ export const landingParts = (app = APP_STORE_URL) => {
           </div>
           <div class="min-w-0 rounded-[1.75rem] border border-ink/10 bg-paper p-7">
             <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-link">PRO</p>
-            <p class="mt-4 flex items-baseline gap-1 max-sm:flex-wrap">
-              <span class="text-3xl font-bold tracking-tight max-sm:min-w-0 max-sm:[overflow-wrap:anywhere]">₩44,000</span>
+            <p class="mt-4 flex items-baseline gap-1 flex-wrap">
+              <span class="text-3xl font-bold tracking-tight sm:shrink-0 max-sm:min-w-0 max-sm:[overflow-wrap:anywhere]">₩44,000</span>
               <span class="text-sm text-ink/60">/월 (부가세 포함)</span>
             </p>
             <p class="mt-3 text-sm text-ink/60">Code를 쓸 수 있어요.</p>
           </div>
           <div class="min-w-0 rounded-[1.75rem] border border-ink/10 bg-paper p-7">
             <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-link">ULTRA</p>
-            <p class="mt-4 flex items-baseline gap-1 max-sm:flex-wrap">
-              <span class="text-3xl font-bold tracking-tight max-sm:min-w-0 max-sm:[overflow-wrap:anywhere]">₩149,000</span>
+            <p class="mt-4 flex items-baseline gap-1 flex-wrap">
+              <span class="text-3xl font-bold tracking-tight sm:shrink-0 max-sm:min-w-0 max-sm:[overflow-wrap:anywhere]">₩149,000</span>
               <span class="text-sm text-ink/60">/월 (부가세 포함)</span>
             </p>
             <p class="mt-3 text-sm text-ink/60">Code를 쓸 수 있어요.</p>

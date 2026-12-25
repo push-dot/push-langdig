@@ -33,8 +33,7 @@
 }
 
 @layer base {
-  body { overflow-wrap: break-word; }
-  body.kr { word-break: keep-all; overflow-wrap: anywhere; }
+  body { word-break: keep-all; overflow-wrap: anywhere; }
   table { overflow-wrap: break-word; }
   :focus-visible { outline: 3px solid var(--color-accent-deep); outline-offset: 2px; }
   [hidden] { display: none !important; }

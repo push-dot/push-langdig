@@ -31,7 +31,7 @@ ${businessLines(LEGAL_OPERATOR).map((line) => `<li>${e(line)}</li>`).join('\n')}
 <p class="mt-3">© 2026 Push</p>
 </footer>`
 
-const layout = ({ title, description = DESCRIPTION, path, noindex, image = '/share.png', head = '', body, foot = '', icon = ['/favicon.png', '/apple-touch-icon.png'], bodyClass = 'kr bg-paper font-sans text-ink antialiased', header = siteHeader, footer = siteFooter() }) => `<!doctype html>
+const layout = ({ title, description = DESCRIPTION, path, noindex, image = '/share.png', head = '', body, foot = '', icon = ['/favicon.png', '/apple-touch-icon.png'], bodyClass = 'bg-paper font-sans text-ink antialiased', header = siteHeader, footer = siteFooter() }) => `<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
