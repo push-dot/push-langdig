@@ -24,5 +24,7 @@ if (store && device === 'ios') {
       sessionStorage.setItem(key, '1')
       location.assign(store.href)
     }
-  } catch {}
+  } catch (error) {
+    console.warn(`store jump skipped: ${error.name}`)
+  }
 }

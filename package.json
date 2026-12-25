@@ -9,8 +9,7 @@
     "test": "npm run build && node --test --test-concurrency=1 test/*.test.mjs",
     "test:e2e": "playwright test",
     "texts": "node scripts/sync-texts.mjs",
-    "fonts": "node scripts/sync-fonts.mjs",
-    "compare-live": "node scripts/compare-live.mjs"
+    "fonts": "node scripts/sync-fonts.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
