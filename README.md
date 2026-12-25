@@ -47,6 +47,8 @@ npm test
 npm run test:e2e        # 처음 한 번: npx playwright install chromium webkit
 ```
 
+`python3 scripts/health.py`를 실행하면 긴 파일, 꺼 둔 검사, 조용히 넘어가는 오류 수가 `health.json`보다 늘었는지 확인할 수 있어요.
+
 ## 약관과 지원 글 바꾸기
 
 1. `generated/pins.json`의 커밋을 바꿔요.

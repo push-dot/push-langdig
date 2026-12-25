@@ -6,6 +6,18 @@ const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
 const PAGES = ['/', '/terms', '/privacy', '/paid-terms', '/privacy-consent', '/marketing-consent', '/terms/1.1', '/support', '/bot', '/invite/ABCD1234', '/no-such-page']
 const WIDTHS = [320, 390, 768, 1280, 1920]
 
+// The fonts and scripts arrive after the first picture, as on a slow phone net.
+const holdBack = (page) => page.route(/\.(woff2|js)$/, async (route) => {
+  await new Promise((done) => setTimeout(done, 300))
+  await route.continue()
+})
+
+const countShift = (page) => page.addInitScript(() => {
+  window.shift = 0
+  if (!PerformanceObserver.supportedEntryTypes.includes('layout-shift')) return
+  new PerformanceObserver((list) => list.getEntries().forEach((entry) => (window.shift += entry.value))).observe({ type: 'layout-shift', buffered: true })
+})
+
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 
 for (const path of PAGES) {
@@ -15,11 +27,8 @@ for (const path of PAGES) {
     page.on('request', (request) => request.url().startsWith(baseURL) || foreign.push(request.url()))
     page.on('pageerror', (error) => errors.push(error.message))
     page.on('console', (message) => message.text().includes('Content Security Policy') && errors.push(message.text()))
-    await page.addInitScript(() => {
-      window.shift = 0
-      if (!PerformanceObserver.supportedEntryTypes.includes('layout-shift')) return
-      new PerformanceObserver((list) => list.getEntries().forEach((entry) => (window.shift += entry.value))).observe({ type: 'layout-shift', buffered: true })
-    })
+    await countShift(page)
+    await holdBack(page)
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 800 })
       await page.goto(path, { waitUntil: 'networkidle' })
@@ -41,6 +50,44 @@ for (const path of PAGES) {
       await page.evaluate(() => document.documentElement.style.setProperty('font-size', '200%'))
       expect(await overflow(page), `${width}px at 200%`).toBeLessThanOrEqual(0)
     }
+  })
+}
+
+for (const name of ['iPhone 14', 'Pixel 5']) {
+  for (const locale of ['ko-KR', 'en-US']) {
+    test.describe(`invite on ${name} in ${locale}`, () => {
+      const { defaultBrowserType, ...phone } = devices[name]
+      test.use({ ...phone, locale })
+
+      test('stays still while the script is late', async ({ page }) => {
+        await countShift(page)
+        await holdBack(page)
+        for (const width of [320, 390]) {
+          await page.setViewportSize({ width, height: 800 })
+          await page.goto('/invite/abcd1234', { waitUntil: 'networkidle' })
+          expect(await page.evaluate(() => window.shift), `${width}px shift`).toBeLessThan(0.02)
+        }
+      })
+    })
+  }
+}
+
+for (const [name, touch] of [['an iPad that calls itself a Mac', true], ['a Mac', false]]) {
+  test.describe(name, () => {
+    test.use({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15', hasTouch: touch, isMobile: touch, locale: 'ko-KR' })
+
+    test('sees its own block at once and stays still while the script is late', async ({ page }) => {
+      await countShift(page)
+      await holdBack(page)
+      if (touch) await page.addInitScript(() => Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 }))
+      for (const width of [768, 1280]) {
+        await page.setViewportSize({ width, height: 1024 })
+        await page.goto('/invite/abcd1234', { waitUntil: 'networkidle' })
+        await expect(page.locator(`[data-device="${touch ? 'ios' : 'computer'}"]`)).toBeVisible()
+        await expect(page.locator(`[data-device="${touch ? 'computer' : 'ios'}"]`)).toBeHidden()
+        expect(await page.evaluate(() => window.shift), `${width}px shift`).toBeLessThan(0.02)
+      }
+    })
   })
 }
 

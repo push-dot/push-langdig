@@ -31,8 +31,8 @@ ${businessLines(LEGAL_OPERATOR).map((line) => `<li>${e(line)}</li>`).join('\n')}
 <p class="mt-3">© 2026 Push</p>
 </footer>`
 
-const layout = ({ title, description = DESCRIPTION, path, noindex, image = '/share.png', head = '', body, foot = '', icon = ['/favicon.png', '/apple-touch-icon.png'], bodyClass = 'bg-paper font-sans text-ink antialiased', header = siteHeader, footer = siteFooter() }) => `<!doctype html>
-<html lang="ko">
+const layout = ({ title, description = DESCRIPTION, path, noindex, image = '/share.png', head = '', body, foot = '', icon = ['/favicon.png', '/apple-touch-icon.png'], bodyClass = 'bg-paper font-sans text-ink antialiased', lang = 'ko', header = siteHeader, footer = siteFooter() }) => `<!doctype html>
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -179,30 +179,34 @@ const qr = (value, label) => {
   return `<svg class="qr" role="img" aria-label="${e(label)}" viewBox="0 0 ${dimension} ${dimension}" shape-rendering="crispEdges"><rect width="${dimension}" height="${dimension}" fill="#fff"/><path d="${path}" fill="#000"/></svg>`
 }
 
-export const invitePage = ({ code, origin, app = APP_STORE_URL }) => {
-  const copy = INVITE_COPY.ko
+// Language and device are drawn from the request, so invite.js changes nothing after the first picture.
+// An iPad can call itself a Mac: a Mac gets both blocks and styles.css shows one by the pointer.
+export const invitePage = ({ code, origin, app = APP_STORE_URL, locale = 'ko', device = 'computer', mac = false }) => {
+  const copy = INVITE_COPY[locale]
+  const block = (name) => `<div data-device="${name}"${name === device || (mac && name === 'ios') ? '' : ' hidden'}>`
   const live = app !== ''
   const webUrl = inviteUrl(origin, code)
   const text = (key, tag, className = '') => `<${tag}${className ? ` class="${className}"` : ''} data-copy="${key}">${e(copy[key])}</${tag}>`
   const open = (className) => `<a class="${className}" href="${e(appInviteUrl(code))}" data-copy="openApp">${e(copy.openApp)}</a>`
   const install = text(live ? 'installLine' : 'pendingLine', 'p')
   return layout({
-    title: copy.title,
-    description: copy.lead,
+    title: INVITE_COPY.ko.title,
+    description: INVITE_COPY.ko.lead,
+    lang: locale,
     path: '/',
     noindex: true,
     image: '/icon-512.png',
     foot: '<script src="/static/invite.js"></script>\n',
-    body: `<main id="content" tabindex="-1" class="wrap invite">
+    body: `<main id="content" tabindex="-1" class="wrap invite${mac ? ' mac' : ''}">
 ${text('title', 'h1', 'h2')}
 ${text('lead', 'p', 'mt-3 text-ink/70')}
-<div data-device="android" hidden>${text('android', 'p')}</div>
-<div data-device="computer">
+${block('android')}${text('android', 'p')}</div>
+${block('computer')}
 ${qr(webUrl, copy.qrAlt)}
 ${text('qrLine', 'p')}
 ${install}
 </div>
-<div data-device="ios" hidden>
+${block('ios')}
 ${live ? `<a class="btn" href="${e(app)}" data-store="${e(webUrl)}" data-copy="storeButton">${e(copy.storeButton)}</a>\n${open('btn-quiet')}` : open('btn')}
 ${install}
 ${text('copied', 'p', 'copied').replace('<p', '<p role="status" hidden')}
