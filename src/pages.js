@@ -180,9 +180,10 @@ const qr = (value, label) => {
 }
 
 // Language and device are drawn from the request, so invite.js changes nothing after the first picture.
-export const invitePage = ({ code, origin, app = APP_STORE_URL, locale = 'ko', device = 'computer' }) => {
+// An iPad can call itself a Mac: a Mac gets both blocks and styles.css shows one by the pointer.
+export const invitePage = ({ code, origin, app = APP_STORE_URL, locale = 'ko', device = 'computer', mac = false }) => {
   const copy = INVITE_COPY[locale]
-  const block = (name) => `<div data-device="${name}"${name === device ? '' : ' hidden'}>`
+  const block = (name) => `<div data-device="${name}"${name === device || (mac && name === 'ios') ? '' : ' hidden'}>`
   const live = app !== ''
   const webUrl = inviteUrl(origin, code)
   const text = (key, tag, className = '') => `<${tag}${className ? ` class="${className}"` : ''} data-copy="${key}">${e(copy[key])}</${tag}>`
@@ -196,7 +197,7 @@ export const invitePage = ({ code, origin, app = APP_STORE_URL, locale = 'ko', d
     noindex: true,
     image: '/icon-512.png',
     foot: '<script src="/static/invite.js"></script>\n',
-    body: `<main id="content" tabindex="-1" class="wrap invite">
+    body: `<main id="content" tabindex="-1" class="wrap invite${mac ? ' mac' : ''}">
 ${text('title', 'h1', 'h2')}
 ${text('lead', 'p', 'mt-3 text-ink/70')}
 ${block('android')}${text('android', 'p')}</div>

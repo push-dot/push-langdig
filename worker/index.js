@@ -93,8 +93,10 @@ const page = async (url, env, asked) => {
     const code = decode(trimmed.split('/')[2] ?? '')
     const language = asked.get('Accept-Language')
     const locale = language ? inviteLocale(language) : 'ko'
-    const device = inviteDevice(asked.get('User-Agent') ?? '', 0)
-    return html(invitePage({ code, origin: url.origin, locale, device }), 200, INVITE_HEADERS)
+    const agent = asked.get('User-Agent') ?? ''
+    const device = inviteDevice(agent, 0)
+    const mac = device === 'computer' && /Macintosh/i.test(agent)
+    return html(invitePage({ code, origin: url.origin, locale, device, mac }), 200, INVITE_HEADERS)
   }
 
   const legalMatch = key.match(LEGAL_ADDRESS)

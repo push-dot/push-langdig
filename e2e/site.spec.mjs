@@ -72,6 +72,25 @@ for (const name of ['iPhone 14', 'Pixel 5']) {
   }
 }
 
+for (const [name, touch] of [['an iPad that calls itself a Mac', true], ['a Mac', false]]) {
+  test.describe(name, () => {
+    test.use({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15', hasTouch: touch, isMobile: touch, locale: 'ko-KR' })
+
+    test('sees its own block at once and stays still while the script is late', async ({ page }) => {
+      await countShift(page)
+      await holdBack(page)
+      if (touch) await page.addInitScript(() => Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 }))
+      for (const width of [768, 1280]) {
+        await page.setViewportSize({ width, height: 1024 })
+        await page.goto('/invite/abcd1234', { waitUntil: 'networkidle' })
+        await expect(page.locator(`[data-device="${touch ? 'ios' : 'computer'}"]`)).toBeVisible()
+        await expect(page.locator(`[data-device="${touch ? 'computer' : 'ios'}"]`)).toBeHidden()
+        expect(await page.evaluate(() => window.shift), `${width}px shift`).toBeLessThan(0.02)
+      }
+    })
+  })
+}
+
 test('no mask fades the words of the first page', async ({ page }) => {
   await page.goto('/')
   const masked = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((node) => node.textContent.trim() && getComputedStyle(node).maskImage !== 'none').map((node) => node.tagName))
