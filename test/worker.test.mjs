@@ -151,9 +151,9 @@ test('an invite code is escaped, never cached and never sent as a referrer', asy
   assert.equal((await get('/invite/a/b')).status, 404)
 })
 
-test('the worker writes no log line', async () => {
+test('the only log line of the worker is a fixed text', async () => {
   const worker = await readFile(new URL('../worker/index.js', import.meta.url), 'utf8')
-  assert.ok(!worker.includes('console.'))
+  assert.deepEqual(worker.match(/console\.\w+\([^)]*\)/g), ["console.warn('legal status request failed')"])
 })
 
 test('unknown addresses and leftovers of the old site', async () => {
@@ -189,4 +189,14 @@ test('no page promises what the product does not keep, and the font has every ch
   const charset = await readFile(new URL('../src/fonts-charset.txt', import.meta.url), 'utf8')
   const missing = [...charsOf(allPages())].filter((char) => !charset.includes(char))
   assert.deepEqual(missing, [], 'run `npm run fonts`')
+})
+
+test('a failed status request is logged once in five minutes, without address or code', async (t) => {
+  const warn = t.mock.method(console, 'warn', () => {})
+  const { releaseStatus } = await import('../worker/index.js')
+  const url = 'http://127.0.0.1:1/legal'
+  down = true
+  for (const now of [1e14, 1e14 + 60_000, 1e14 + 301_000]) await releaseStatus(url, now)
+  down = false
+  assert.deepEqual(warn.mock.calls.map((call) => call.arguments), [['legal status request failed'], ['legal status request failed']])
 })
