@@ -1,0 +1,25 @@
+{
+  "name": "push-landing",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "npm run build && wrangler dev",
+    "test": "npm run build && node --test --test-concurrency=1 test/*.test.mjs",
+    "test:e2e": "playwright test",
+    "texts": "node scripts/sync-texts.mjs",
+    "fonts": "node scripts/sync-fonts.mjs",
+    "compare-live": "node scripts/compare-live.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@tailwindcss/cli": "4.3.5",
+    "axe-core": "4.14.1",
+    "es-hangul": "2.4.0",
+    "esbuild": "0.28.2",
+    "tailwindcss": "4.3.5",
+    "uqr": "0.1.3",
+    "wrangler": "4.158.0"
+  }
+}
