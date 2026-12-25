@@ -87,10 +87,10 @@ const page = async (url, env) => {
   const legalMatch = key.match(LEGAL_ADDRESS)
   const kind = legalMatch && legalKindOf(legalMatch[1])
   const known = kind && (!legalMatch[2] || versionsOf(kind).includes(legalMatch[2]))
-  const own = key === '/' || key === '/support' || key === '/bot' || known
   const host = movedHost(key)
 
-  if ((own || host) && url.searchParams.get('accountType') === 'EMPLOYER' && key !== '/bot') return moved(HOSTS.company, url.pathname, url)
+  // Only for "/" and pages that move anyway: a page this site owns answers here, or company would send it straight back.
+  if ((key === '/' || host || key === '/postings') && url.searchParams.get('accountType') === 'EMPLOYER') return moved(HOSTS.company, url.pathname, url)
   if (key === '/postings') return moved(HOSTS.personal, '/jobs', url)
   if (host) return moved(HOSTS[host], url.pathname, url)
   if (key === '/') return html(landingPage())

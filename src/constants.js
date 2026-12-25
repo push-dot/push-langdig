@@ -6,5 +6,4 @@ export const STATUS_FRESH_MS = 300_000
 
 // Empty until the app is on the App Store. Filling it shows the store buttons.
 export const APP_STORE_URL = ''
-export const APP_STORE_PENDING = '출시 준비 중'
 export const BOT_AGENT = 'PushBot/1.0 (+https://push.devcyjoon.tech/bot)'

@@ -3,10 +3,12 @@ import {
   appInviteUrl, businessLines, inviteUrl, legalEffectiveLabel, legalView,
 } from '../generated/texts.js'
 import { encode } from 'uqr'
-import { APP_STORE_PENDING, APP_STORE_URL, BOT_AGENT, ORIGIN } from './constants.js'
-import { DESCRIPTION, FAQS, FEATURES, GOOGLE_VERIFICATION, HERO, PLANS, STEPS } from './landing-texts.js'
+import { APP_STORE_URL, BOT_AGENT, ORIGIN } from './constants.js'
+import { landingParts } from './landing.js'
 
 export const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
+const GOOGLE_VERIFICATION = "fNqfKFK6jl8O2VS2e_-_UDHnz_m5QNEdRmWlnVOJQNg"
+const DESCRIPTION = '공고 분석부터 서류 수정, 지원 관리까지. 취업 준비를 맡기는 AI 비서 Push Bot을 iPhone에서 만나 보세요.'
 const e = escapeHtml
 const link = (to, text, className = 'link') => `<a class="${className}" href="${e(to)}">${e(text)}</a>`
 
@@ -14,7 +16,22 @@ const FOOTER_LINKS = [
   ['/terms', '이용약관'], ['/privacy', '개인정보 처리방침'], ['/paid-terms', '유료 서비스 이용약관'], ['/support', '고객 지원'],
 ]
 
-const layout = ({ title, description = DESCRIPTION, path, noindex, image = '/share.png', head = '', nav = '', body, foot = '' }) => `<!doctype html>
+const siteHeader = `<a class="skip" href="#content">본문으로 건너뛰기</a>
+<header class="wrap flex flex-wrap items-center justify-between gap-3 py-4">
+<a class="wordmark" href="/">Push Bot</a>
+</header>`
+
+const siteFooter = () => `<footer class="wrap border-t border-ink/10 py-10 text-sm text-ink/70">
+<nav aria-label="약관과 고객 지원"><ul class="flex flex-wrap gap-x-5">
+${FOOTER_LINKS.map(([to, text]) => `<li>${link(to, text, to === '/privacy' ? 'footlink font-bold' : 'footlink')}</li>`).join('\n')}
+</ul></nav>
+<address class="mt-3 not-italic"><ul class="flex flex-wrap gap-x-4 gap-y-1">
+${businessLines(LEGAL_OPERATOR).map((line) => `<li>${e(line)}</li>`).join('\n')}
+</ul></address>
+<p class="mt-3">© 2026 Push</p>
+</footer>`
+
+const layout = ({ title, description = DESCRIPTION, path, noindex, image = '/share.png', head = '', body, foot = '', icon = ['/favicon.png', '/apple-touch-icon.png'], bodyClass = 'kr bg-paper font-sans text-ink antialiased', header = siteHeader, footer = siteFooter() }) => `<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -31,89 +48,32 @@ const layout = ({ title, description = DESCRIPTION, path, noindex, image = '/sha
 <meta property="og:image" content="${ORIGIN}${image}">
 <meta name="twitter:card" content="${image === '/share.png' ? 'summary_large_image' : 'summary'}">
 <link rel="canonical" href="${ORIGIN}${e(path)}">
-${noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+${noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="icon" type="image/png" href="${icon[0]}">
+<link rel="apple-touch-icon" href="${icon[1]}">
 <link rel="preload" href="/static/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/site.css">
 ${head}</head>
-<body class="bg-paper font-sans text-ink antialiased">
-<a class="skip" href="#content">본문으로 건너뛰기</a>
-<header class="wrap flex flex-wrap items-center justify-between gap-3 py-4">
-<a class="wordmark" href="/">Push Bot</a>
-${nav}</header>
+<body class="${bodyClass}">
+${header}
 ${body}
-<footer class="wrap border-t border-ink/10 py-10 text-sm text-ink/70">
-<nav aria-label="약관과 고객 지원"><ul class="flex flex-wrap gap-x-5">
-${FOOTER_LINKS.map(([to, text]) => `<li>${link(to, text, to === '/privacy' ? 'footlink font-bold' : 'footlink')}</li>`).join('\n')}
-</ul></nav>
-<address class="mt-3 not-italic"><ul class="flex flex-wrap gap-x-4 gap-y-1">
-${businessLines(LEGAL_OPERATOR).map((line) => `<li>${e(line)}</li>`).join('\n')}
-</ul></address>
-<p class="mt-3">© 2026 Push</p>
-</footer>
+${footer}
 ${foot}</body>
 </html>
 `
 
-const shot = (name, alt, eager) => `<img class="phone" src="/static/shots/${name}-660.webp" srcset="/static/shots/${name}-440.webp 440w, /static/shots/${name}-660.webp 660w" sizes="(min-width: 768px) 300px, 72vw" width="660" height="1434" alt="${e(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}>`
-
-const storeAction = () =>
-  APP_STORE_URL ? link(APP_STORE_URL, 'App Store에서 받기', 'btn') : `<p class="pending">${APP_STORE_PENDING}</p>`
-
-const heading = (id, text, intro) => `<div class="max-w-2xl"><h2 id="${id}" class="h2">${e(text)}</h2>${intro ? `<p class="mt-3 text-ink/70">${e(intro)}</p>` : ''}</div>`
-
-export const landingPage = () => layout({
-  title: 'Push Bot — 취업 준비를 맡기는 AI 비서',
-  path: '/',
-  head: `<meta name="google-site-verification" content="${GOOGLE_VERIFICATION}">\n`,
-  nav: `<nav aria-label="이 페이지"><ul class="flex gap-1"><li><a class="pill" href="#features">기능</a></li><li><a class="pill" href="#plans">요금제</a></li><li><a class="pill" href="#faq">FAQ</a></li></ul></nav>\n`,
-  body: `<main id="content" tabindex="-1">
-<section class="wrap grid items-center gap-10 py-10 md:grid-cols-[1fr_auto] md:py-20" aria-labelledby="hero-title">
-<div>
-<h1 id="hero-title" class="display">${e(HERO.title)}</h1>
-<p class="mt-5 text-xl font-bold md:text-2xl">${e(HERO.tagline)}</p>
-<p class="mt-3 text-lg text-ink/70">${e(HERO.body)}</p>
-<p class="mt-3 max-w-xl text-ink/70">${e(HERO.intro)}</p>
-<div class="mt-7">${storeAction()}</div>
-</div>
-${shot(HERO.shot, HERO.alt, true)}
-</section>
-<section id="features" class="wrap section" aria-labelledby="features-title">
-${heading('features-title', '이런 일을 맡길 수 있어요')}
-<ul class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-${FEATURES.map(({ label, title, body, shot: name, alt }) => `<li class="card flex flex-col gap-5">
-<div><p class="mono">${label}</p><h3 class="h3 mt-2">${e(title)}</h3><p class="mt-2 text-ink/70">${e(body)}</p></div>
-<div class="mt-auto">${shot(name, alt)}</div>
-</li>`).join('\n')}
-</ul>
-</section>
-<section class="wrap section" aria-labelledby="steps-title">
-${heading('steps-title', '이렇게 써요')}
-<ol class="mt-8 grid gap-4 md:grid-cols-3">
-${STEPS.map(({ title, body }, index) => `<li class="card"><p class="mono" aria-hidden="true">0${index + 1}</p><h3 class="h3 mt-2">${e(title)}</h3><p class="mt-2 text-ink/70">${e(body)}</p></li>`).join('\n')}
-</ol>
-</section>
-<section id="plans" class="wrap section" aria-labelledby="plans-title">
-${heading('plans-title', '플랜', '무료로 시작하고, 필요할 때 더 쓸 수 있어요.')}
-<ul class="mt-8 grid gap-4 md:grid-cols-3">
-${PLANS.map(({ name, price, lines }) => `<li class="card"><h3 class="mono">${name}</h3><p class="mt-3 text-3xl font-bold tracking-tight">${price}</p>${lines.map((line) => `<p class="mt-2 text-ink/70">${e(line)}</p>`).join('')}</li>`).join('\n')}
-</ul>
-<p class="mt-4 text-sm text-ink/70">한국 App Store 가격이에요. 구독은 매월 자동으로 갱신되고, iPhone 설정에서 언제든 해지할 수 있어요.</p>
-</section>
-<section id="faq" class="wrap section" aria-labelledby="faq-title">
-${heading('faq-title', '자주 묻는 질문')}
-<div class="mt-8 max-w-3xl divide-y divide-ink/10">
-${FAQS.map(({ question, answer, privacy }) => `<article class="py-6"><h3 class="h3">${e(question)}</h3><p class="mt-2 text-ink/70">${e(answer)}</p>${privacy ? `<p class="mt-2">${link('/privacy', '개인정보 처리방침에서 자세히 보기')}</p>` : ''}</article>`).join('\n')}
-</div>
-</section>
-<section class="wrap section" aria-labelledby="cta-title">
-<div class="rounded-[2rem] bg-ink p-8 text-paper md:p-14">
-<h2 id="cta-title" class="h2">공고 하나로 시작해 보세요</h2>
-<div class="on-ink mt-6">${storeAction()}</div>
-</div>
-</section>
-</main>`,
-})
+export const landingPage = (app) => {
+  const { header, main, footer } = landingParts(app)
+  return layout({
+    title: 'Push Bot — 취업 준비를 맡기는 AI 비서',
+    path: '/',
+    head: `<meta name="google-site-verification" content="${GOOGLE_VERIFICATION}">\n`,
+    icon: ['/static/app-icon.png', '/static/apple-touch-icon.png'],
+    bodyClass: 'noise bg-paper font-sans text-ink antialiased',
+    header,
+    body: main,
+    footer,
+  })
+}
 
 const document_ = ({ main, ...meta }) => layout({ ...meta, body: `<main id="content" tabindex="-1" class="wrap doc">\n${main}\n</main>` })
 
@@ -219,9 +179,9 @@ const qr = (value, label) => {
   return `<svg class="qr" role="img" aria-label="${e(label)}" viewBox="0 0 ${dimension} ${dimension}" shape-rendering="crispEdges"><rect width="${dimension}" height="${dimension}" fill="#fff"/><path d="${path}" fill="#000"/></svg>`
 }
 
-export const invitePage = ({ code, origin }) => {
+export const invitePage = ({ code, origin, app = APP_STORE_URL }) => {
   const copy = INVITE_COPY.ko
-  const live = APP_STORE_URL !== ''
+  const live = app !== ''
   const webUrl = inviteUrl(origin, code)
   const text = (key, tag, className = '') => `<${tag}${className ? ` class="${className}"` : ''} data-copy="${key}">${e(copy[key])}</${tag}>`
   const open = (className) => `<a class="${className}" href="${e(appInviteUrl(code))}" data-copy="openApp">${e(copy.openApp)}</a>`
@@ -243,7 +203,7 @@ ${text('qrLine', 'p')}
 ${install}
 </div>
 <div data-device="ios" hidden>
-${live ? `<a class="btn" href="${e(APP_STORE_URL)}" data-store="${e(webUrl)}" data-copy="storeButton">${e(copy.storeButton)}</a>\n${open('btn-quiet')}` : open('btn')}
+${live ? `<a class="btn" href="${e(app)}" data-store="${e(webUrl)}" data-copy="storeButton">${e(copy.storeButton)}</a>\n${open('btn-quiet')}` : open('btn')}
 ${install}
 ${text('copied', 'p', 'copied').replace('<p', '<p role="status" hidden')}
 </div>

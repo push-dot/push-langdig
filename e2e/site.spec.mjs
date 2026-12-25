@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module'
 import { devices, expect, test } from '@playwright/test'
+import { invitePage, landingPage } from '../src/pages.js'
 
 const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
 const PAGES = ['/', '/terms', '/privacy', '/paid-terms', '/privacy-consent', '/marketing-consent', '/terms/1.1', '/support', '/bot', '/invite/ABCD1234', '/no-such-page']
@@ -43,14 +44,20 @@ for (const path of PAGES) {
   })
 }
 
-test('keyboard reaches every link and shows where it is', async ({ page }) => {
+test('no mask fades the words of the first page', async ({ page }) => {
+  await page.goto('/')
+  const masked = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((node) => node.textContent.trim() && getComputedStyle(node).maskImage !== 'none').map((node) => node.tagName))
+  expect(masked).toEqual([])
+})
+
+test('keyboard reaches every link and shows where it is, and opens a question', async ({ page }) => {
   await page.goto('/')
   await page.keyboard.press('Tab')
-  await expect(page.locator('.skip')).toBeFocused()
-  await expect(page.locator('.skip')).toBeInViewport()
+  await expect(page.getByRole('link', { name: '본문으로 건너뛰기' })).toBeFocused()
+  await expect(page.getByRole('link', { name: '본문으로 건너뛰기' })).toBeInViewport()
   const links = await page.locator('a[href]').count()
   const seen = new Set()
-  for (let step = 0; step < links + 2; step += 1) {
+  for (let step = 0; step < links + (await page.locator("summary").count()) + 2; step += 1) {
     const at = await page.evaluate(() => {
       const node = document.activeElement
       return node?.matches('a') ? [node.outerHTML + node.getBoundingClientRect().top + window.scrollY, getComputedStyle(node).outlineStyle] : null
@@ -61,7 +68,11 @@ test('keyboard reaches every link and shows where it is', async ({ page }) => {
     }
     await page.keyboard.press('Tab')
   }
-  expect(seen.size).toBeGreaterThanOrEqual(links)
+  expect(seen.size).toBeGreaterThanOrEqual(await page.locator('a[href]:visible').count())
+  const question = page.locator('#faq summary').first()
+  await question.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#faq details').first()).toHaveAttribute('open', '')
 })
 
 test.describe('invite on a phone', () => {
@@ -72,6 +83,45 @@ test.describe('invite on a phone', () => {
     await page.goto('/invite/abcd1234')
     await expect(page.getByRole('link', { name: /Open in the app|앱에서 열기/ })).toHaveAttribute('href', 'pushbot://invite/ABCD1234')
     await expect(page.locator('[data-device="computer"]')).toBeHidden()
+  })
+})
+
+// The release day fills APP_STORE_URL in src/constants.js. These give it a value now.
+// Not apps.apple.com: WebKit on macOS hands those addresses to the App Store instead of loading them.
+const STORE = 'https://store.example/app'
+const withStore = async (page, path, html) => {
+  await page.route(path, async (route) => route.fulfill({ response: await route.fetch(), body: html }))
+  await page.route(`${STORE}*`, (route) => route.fulfill({ contentType: 'text/html', body: 'store' }))
+}
+
+test.describe('with an App Store address', () => {
+  const { defaultBrowserType, ...phone } = devices['iPhone 14']
+  test.use(phone)
+
+  // WebKit under Playwright does not repeat a visit to the same store address, so each half has its own test.
+  test('an invited iPhone goes to the store once, then stays with both buttons @webkit', async ({ page, baseURL }) => {
+    await withStore(page, '**/invite/abcd1234', invitePage({ code: 'abcd1234', origin: baseURL, app: STORE }))
+    await page.goto('/invite/abcd1234')
+    await page.waitForURL(STORE)
+    await page.goto('/invite/abcd1234', { waitUntil: 'networkidle' })
+    await expect(page).toHaveURL(/invite/)
+    await expect(page.getByRole('link', { name: /Open in the app|앱에서 열기/ })).toBeVisible()
+    await expect(page.locator('[data-store]')).toHaveAttribute('href', STORE)
+  })
+
+  test('the store button keeps the invite link and opens the store @webkit', async ({ page, baseURL }) => {
+    await page.addInitScript(() => sessionStorage.setItem(`push:invite:store-jump:${location.pathname}`, '1'))
+    await withStore(page, '**/invite/abcd1234', invitePage({ code: 'abcd1234', origin: baseURL, app: STORE }))
+    await page.goto('/invite/abcd1234')
+    await page.locator('[data-store]').click()
+    await page.waitForURL(STORE)
+  })
+
+  test('the first page links to the store instead of saying it is coming', async ({ page }) => {
+    await withStore(page, (url) => url.pathname === '/', landingPage(STORE))
+    await page.goto('/')
+    await expect(page.locator(`#top a[href="${STORE}"]`)).toBeVisible()
+    await expect(page.getByText('출시 준비 중')).toHaveCount(0)
   })
 })
 

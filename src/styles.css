@@ -1,5 +1,6 @@
 @import 'tailwindcss' source(none);
 @source './pages.js';
+@source './landing.js';
 
 @theme {
   --color-ink: #090b0c;
@@ -7,16 +8,22 @@
   --color-accent: #00a5ef;
   --color-accent-deep: #0084cc;
   --color-link: #006ba6;
-  --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, 'Pretendard', monospace;
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Pretendard Variable', monospace;
 }
 
 /* The one Pretendard file is cut to the site's characters. optional: text never moves when it arrives. */
 @font-face {
-  font-family: 'Pretendard';
+  font-family: 'Pretendard Variable';
   font-weight: 45 920;
   font-display: optional;
   src: url('/static/fonts/pretendard.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-weight: 400;
+  font-display: optional;
+  src: url('/static/fonts/jetbrains-mono-400.woff2') format('woff2');
 }
 @font-face {
   font-family: 'JetBrains Mono';
@@ -26,7 +33,8 @@
 }
 
 @layer base {
-  body { word-break: keep-all; overflow-wrap: anywhere; }
+  body { overflow-wrap: break-word; }
+  body.kr { word-break: keep-all; overflow-wrap: anywhere; }
   table { overflow-wrap: break-word; }
   :focus-visible { outline: 3px solid var(--color-accent-deep); outline-offset: 2px; }
   [hidden] { display: none !important; }
@@ -34,20 +42,11 @@
 
 @layer components {
   .wrap { @apply mx-auto w-full max-w-6xl px-4 md:px-6; }
-  .section { @apply py-14 md:py-20; scroll-margin-top: 1rem; }
   .skip { @apply absolute -top-20 left-4 z-10 rounded-full bg-ink px-4 py-2 text-paper focus:top-3; }
   .wordmark { @apply inline-flex min-h-11 items-center text-xl font-bold tracking-tight; }
-  .pill { @apply inline-flex min-h-11 items-center rounded-full px-4 font-medium hover:bg-ink/5; }
-  .display { @apply text-5xl font-bold tracking-tight md:text-6xl; }
   .h2 { @apply text-3xl font-bold tracking-tight md:text-4xl; }
-  .h3 { @apply text-xl font-bold tracking-tight; }
-  .mono { @apply font-mono text-sm font-medium text-link; }
-  .card { @apply rounded-[1.75rem] bg-white p-6 md:p-8; }
-  .phone { @apply mx-auto h-auto w-full max-w-[300px] rounded-[2rem] border border-ink/10; }
   .btn { @apply inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-6 font-bold text-paper; }
   .btn-quiet { @apply inline-flex min-h-12 items-center justify-center rounded-full bg-white px-6 font-bold; }
-  .pending { @apply inline-flex min-h-12 items-center rounded-full border border-ink/20 px-6 font-medium text-ink/70; }
-  .on-ink .pending { @apply border-paper/30 text-paper/80; }
   .link { @apply font-medium text-link underline underline-offset-4; }
   .footlink { @apply inline-flex min-h-11 items-center hover:underline; }
 
@@ -73,4 +72,44 @@
   .invite { @apply max-w-md py-12 text-center; }
   .invite [data-device] { @apply mt-8 flex flex-col items-stretch gap-3; }
   .qr { @apply mx-auto aspect-square h-auto w-48 max-w-full; }
+}
+
+/* From the style block of origin/develop:index.html. */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+.noise section { scroll-margin-top: 5.5rem; }
+/* On a layer of its own: on the section itself the mask faded the text away too. */
+.grid-bg > * { position: relative; }
+.grid-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgb(9 11 12 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(9 11 12 / 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 40%, transparent 100%);
+}
+.noise::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.028;
+  background-image: url('/static/noise.svg');
+}
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] .menu-icon { display: none; }
+details:not([open]) .close-icon { display: none; }
+details[open] .faq-plus { transform: rotate(45deg); }
+.focusable:focus-visible {
+  outline: 2px solid var(--color-accent-deep);
+  outline-offset: 3px;
+  border-radius: 4px;
 }

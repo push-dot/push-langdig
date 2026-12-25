@@ -121,6 +121,7 @@ test('old job-web addresses move to the new hosts with path and query', async ()
     '/postings/12?ref=x': 'https://personal.push.devcyjoon.tech/postings/12?ref=x',
     '/Me/': 'https://personal.push.devcyjoon.tech/Me/',
     '/employer/anything/here': 'https://company.push.devcyjoon.tech/employer/anything/here',
+    '/jobs?accountType=EMPLOYER': 'https://company.push.devcyjoon.tech/jobs?accountType=EMPLOYER',
     '/invites/tok?x=1': 'https://company.push.devcyjoon.tech/invites/tok?x=1',
     '/signup?accountType=EMPLOYER': 'https://company.push.devcyjoon.tech/signup?accountType=EMPLOYER',
     '/?accountType=EMPLOYER': 'https://company.push.devcyjoon.tech/?accountType=EMPLOYER',
@@ -176,6 +177,9 @@ test('the first page keeps what Google review reads', async () => {
     'Push는 채용 공고와 이력서를 한곳에서 보는 서비스예요. Push Bot은 Push의 iPhone 앱이고, 취업 준비를 맡기는 AI 비서예요.',
     '내가 동의하고 연결하면 Bot이 기본 캘린더의 일정을 읽어 질문에 답하고 빈 시간을 찾아요. 새 일정은 내가 확인한 뒤에만 넣어요. Google Drive에서는 내가 고른 파일만 읽어요. 둘 다 앱에서 언제든 연결을 끊을 수 있어요.',
     '개인정보 처리방침에서 자세히 보기', 'href="/privacy"', 'name="google-site-verification"']
+  // Under the headline, open without a click.
+  const hero = body.slice(body.indexOf('<h1'), body.indexOf('id="features"'))
+  for (const text of ['AI 에이전트 Bot이 대신 Push해요', '지원은 내가 직접 해요', ...kept.slice(0, 3)]) assert.ok(hero.includes(text), text)
   for (const text of kept) assert.ok(body.includes(text), text)
 })
 
