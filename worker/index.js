@@ -1,4 +1,5 @@
 import { ASSOCIATION_BODY, LEGAL_VERSION, LEGAL_VERSION_11, LEGAL_VERSION_14, asksLegalStatus, inviteLinkCode } from '../generated/texts.js'
+import { inviteDevice, inviteLocale } from '../generated/invite-client.js'
 import { HOSTS, ORIGIN, STATUS_FRESH_MS, STATUS_TIMEOUT_MS, STATUS_URL, STATUS_WARN_MS } from '../src/constants.js'
 import { botPage, invitePage, landingPage, legalKindOf, legalPage, notFoundPage, supportPage } from '../src/pages.js'
 import { movedHost } from '../src/routes.js'
@@ -82,7 +83,7 @@ const decode = (segment) => {
   }
 }
 
-const page = async (url, env) => {
+const page = async (url, env, asked) => {
   // As fo-web matched: any letter case, any number of trailing slashes.
   const trimmed = url.pathname.replace(/(?<=.)\/+$/, '')
   const key = trimmed.toLowerCase()
@@ -90,7 +91,10 @@ const page = async (url, env) => {
   const invite = key.match(/^\/invite(\/[^/]+)?$/)
   if (invite) {
     const code = decode(trimmed.split('/')[2] ?? '')
-    return html(invitePage({ code, origin: url.origin }), 200, INVITE_HEADERS)
+    const language = asked.get('Accept-Language')
+    const locale = language ? inviteLocale(language) : 'ko'
+    const device = inviteDevice(asked.get('User-Agent') ?? '', 0)
+    return html(invitePage({ code, origin: url.origin, locale, device }), 200, INVITE_HEADERS)
   }
 
   const legalMatch = key.match(LEGAL_ADDRESS)
@@ -129,7 +133,7 @@ const answer = async (request, env) => {
     return new Response('', { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' } })
   }
   if (url.pathname === '/favicon.ico') return env.ASSETS.fetch(new URL('/static/app-icon.png', url))
-  const own = await page(url, env)
+  const own = await page(url, env, request.headers)
   if (own) return own
   const file = await env.ASSETS.fetch(new Request(url, { method: 'GET', headers: request.headers }))
   return file.status === 404 ? html(notFoundPage('/'), 404, { 'Cache-Control': 'no-store, no-transform' }) : file

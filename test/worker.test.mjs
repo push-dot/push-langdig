@@ -151,6 +151,17 @@ test('an invite code is escaped, never cached and never sent as a referrer', asy
   assert.equal((await get('/invite/a/b')).status, 404)
 })
 
+test('the invite page is drawn for the language and device of the request', async () => {
+  const page = async (headers) => (await get('/invite/abcd1234', { headers })).text()
+  const phone = await page({ 'accept-language': 'en-US,en;q=0.9', 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)' })
+  assert.match(phone, /<html lang="en">/)
+  assert.match(phone, /<div data-device="ios">/)
+  assert.match(phone, /<div data-device="computer" hidden>/)
+  const unknown = await page({})
+  assert.match(unknown, /<html lang="ko">/)
+  assert.match(unknown, /<div data-device="computer">/)
+})
+
 test('the only log line of the worker is a fixed text', async () => {
   const worker = await readFile(new URL('../worker/index.js', import.meta.url), 'utf8')
   assert.deepEqual(worker.match(/console\.\w+\([^)]*\)/g), ["console.warn('legal status request failed')"])
