@@ -1,5 +1,5 @@
 // npm run compare-live -- <other base> [<reference base>]
-// Asks both for every address that must not change and compares status, type, cache and visible text.
+// Asks both for every address that must not change and compares status, type, cache, head tags and visible text.
 import { chromium } from '@playwright/test'
 
 const [other, reference = 'https://push.devcyjoon.tech'] = process.argv.slice(2)
@@ -26,8 +26,10 @@ const ask = async (context, base, path) => {
   await page.route('**/*', (route) => (['GET', 'HEAD', 'OPTIONS'].includes(route.request().method()) ? route.continue() : route.abort()))
   await page.goto(new URL(path, base).href, { waitUntil: 'networkidle' })
   const text = await page.locator('main').innerText()
+  const head = await page.evaluate(() => [document.title, ...['link[rel=canonical]', 'meta[name=robots]', 'meta[name=description]']
+    .map((selector) => document.querySelector(selector)?.getAttribute(selector.startsWith('link') ? 'href' : 'content') ?? '-')].join(' | '))
   await page.close()
-  return { ...facts, text: text.replaceAll(new URL(base).origin, '').replace(/\s+/g, ' ').trim() }
+  return { ...facts, head, text: text.replaceAll(new URL(base).origin, '').replace(/\s+/g, ' ').trim() }
 }
 
 const around = (a, b) => {

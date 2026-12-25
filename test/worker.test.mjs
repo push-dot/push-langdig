@@ -76,6 +76,15 @@ test('legal pages hold every word of their document, without script', async () =
   served = STATUS
 })
 
+test('canonical and noindex as on the old site', async () => {
+  const cases = { '/terms/1.1': ['/terms/1.1', true], '/privacy/1.3': ['/privacy/1.3', true], '/terms/1.4': ['/terms', false], '/paid-terms/1.3': ['/paid-terms', false] }
+  for (const [path, [canonical, noindex]] of Object.entries(cases)) {
+    const body = await (await get(path)).text()
+    assert.ok(body.includes(`canonical" href="https://push.devcyjoon.tech${canonical}"`), path)
+    assert.equal(body.includes('content="noindex"'), noindex, path)
+  }
+})
+
 test('the version follows the status, and an unreadable status never breaks a page', async () => {
   statusUrl += 1
   assert.match(await (await get('/terms')).text(), /버전 1\.4<\/p>/)

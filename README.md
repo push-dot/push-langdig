@@ -60,6 +60,7 @@ npm run test:e2e        # 처음 한 번: npx playwright install chromium webkit
 npm run release -- --dry-run   # 배포 직전까지 확인
 npm run release                # 작업 폴더가 깨끗하고, origin/develop이며, GitHub 검사가 통과했을 때만 배포
 npm run compare-live -- <주소>  # push.devcyjoon.tech와 비교
+npm run compare-live -- https://push.devcyjoon.tech https://personal.push.devcyjoon.tech  # 도메인을 옮긴 뒤
 ```
 
 배포 뒤 모든 응답의 `x-release` 헤더가 커밋 id인지 확인하고, 되돌리는 명령을 출력해요.

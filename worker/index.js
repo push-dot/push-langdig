@@ -52,8 +52,9 @@ const legal = async (kind, version, env) => {
   // Without a status nobody knows what 1.4 is, so its address shows the text in force, uncached.
   if (asks && !status) return html(legalPage({ kind, path: base }), 200, { 'Cache-Control': 'no-store, no-transform' })
   if (version === LEGAL_VERSION_14 && status.version !== LEGAL_VERSION_14) return undefined
-  const path = version ? `${base}/${version}` : base
-  return html(legalPage({ kind, version, status, path, noindex: version === LEGAL_VERSION_11 }))
+  // As fo-web: an older version is its own page and not indexed; the newest and the paid terms point at the plain address.
+  const older = kind !== 'paidTerms' && (version === LEGAL_VERSION || version === LEGAL_VERSION_11)
+  return html(legalPage({ kind, version, status, path: older ? `${base}/${version}` : base, noindex: older }))
 }
 
 const LEGAL_ADDRESS = /^\/(terms|privacy|privacy-consent|marketing-consent|paid-terms)(?:\/([^/]+))?$/
@@ -72,7 +73,7 @@ const decode = (segment) => {
   }
 }
 
-const page = async (request, url, env) => {
+const page = async (url, env) => {
   // As fo-web matched: any letter case, any number of trailing slashes.
   const trimmed = url.pathname.replace(/(?<=.)\/+$/, '')
   const key = trimmed.toLowerCase()
@@ -118,7 +119,7 @@ const answer = async (request, env) => {
   if (url.pathname === '/first-view.js') {
     return new Response('', { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' } })
   }
-  const own = await page(request, url, env)
+  const own = await page(url, env)
   if (own) return own
   const file = await env.ASSETS.fetch(new Request(url, { method: 'GET', headers: request.headers }))
   return file.status === 404 ? html(notFoundPage('/'), 404, { 'Cache-Control': 'no-store, no-transform' }) : file
