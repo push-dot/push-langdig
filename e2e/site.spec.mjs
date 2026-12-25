@@ -130,3 +130,34 @@ test('a computer gets the QR code @webkit', async ({ page }) => {
   await expect(page.locator('.qr')).toBeVisible()
   await expect(page.locator('[data-device="ios"]')).toBeHidden()
 })
+
+test('no word breaks in the middle of a line on a phone @webkit', async ({ page }) => {
+  for (const width of [320, 360, 390, 414]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/')
+    const split = await page.evaluate(() => {
+      for (const details of document.querySelectorAll('details')) details.open = true
+      const broken = []
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+      for (let node; (node = walker.nextNode()); ) {
+        for (const word of node.textContent.matchAll(/\S+/g)) {
+          const range = document.createRange()
+          range.setStart(node, word.index)
+          range.setEnd(node, word.index + word[0].length)
+          const lines = new Set([...range.getClientRects()].filter((rect) => rect.width).map((rect) => Math.round(rect.top)))
+          if (lines.size > 1) broken.push(word[0])
+        }
+      }
+      return broken
+    })
+    expect(split, `at ${width}px`).toEqual([])
+  }
+})
+
+test('every question ends with a question mark and the icon answers at /favicon.ico', async ({ page, request }) => {
+  await page.goto('/')
+  for (const question of await page.locator('summary').allInnerTexts()) if (!/메뉴/.test(question) && question.trim()) expect(question.trim()).toMatch(/\?/)
+  const icon = await request.get('/favicon.ico')
+  expect(icon.status()).toBe(200)
+  expect(icon.headers()['content-type']).toBe('image/png')
+})

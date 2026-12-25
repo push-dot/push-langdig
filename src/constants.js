@@ -7,3 +7,4 @@ export const STATUS_FRESH_MS = 300_000
 // Empty until the app is on the App Store. Filling it shows the store buttons.
 export const APP_STORE_URL = ''
 export const BOT_AGENT = 'PushBot/1.0 (+https://push.devcyjoon.tech/bot)'
+export const STATUS_WARN_MS = 5 * 60 * 1000

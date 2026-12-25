@@ -11,7 +11,7 @@ export const landingParts = (app = APP_STORE_URL) => {
   const business = () => {
     const o = LEGAL_OPERATOR
     return [
-      `상호 ${o.tradeName} · 대표자 ${o.representative} · 사업자등록번호 ${o.businessNumber}`,
+      `상호 ${o.tradeName} · 대표자 ${o.representative} · 사업자등록번호 <span class="whitespace-nowrap">${o.businessNumber}</span>`,
       `통신판매업 신고번호 ${o.mailOrderNumber}`,
       `주소 ${o.address} · 대표전화 <span class="whitespace-nowrap">${o.phone}</span>`,
       `이메일 ${o.contactEmail}`,
@@ -154,6 +154,7 @@ export const landingParts = (app = APP_STORE_URL) => {
           <div class="min-w-0 rounded-[1.75rem] border border-ink/10 bg-paper p-7">
             <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-ink/60">FREE</p>
             <p class="mt-4 text-3xl font-bold tracking-tight">무료</p>
+            <p class="mt-3 text-sm text-ink/60">매달 기본 크레딧으로 Bot을 쓸 수 있어요.</p>
           </div>
           <div class="min-w-0 rounded-[1.75rem] border border-ink/10 bg-paper p-7">
             <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-link">PRO</p>
@@ -205,7 +206,7 @@ export const landingParts = (app = APP_STORE_URL) => {
         </details>
         <details class="group py-2">
           <summary class="focusable flex cursor-pointer items-center justify-between gap-4 rounded-xl py-4 text-left text-[17px] font-semibold">
-            무료로 쓸 수 있나요
+            무료로 쓸 수 있나요?
             <svg class="faq-plus shrink-0 text-ink/60 transition-transform" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           </summary>
           <p class="max-w-2xl pb-5 pr-8 text-[15px] leading-relaxed text-ink/60">FREE 플랜으로 매달 기본 크레딧을 받아 쓸 수 있어요. 크레딧이 더 필요하면 PRO나 ULTRA를 구독하면 돼요. 두 플랜은 더 좋은 AI 모델을 써서 대화 한 번에 크레딧이 더 들어요.</p>
@@ -219,7 +220,7 @@ export const landingParts = (app = APP_STORE_URL) => {
         </details>
         <details class="group py-2">
           <summary class="focusable flex cursor-pointer items-center justify-between gap-4 rounded-xl py-4 text-left text-[17px] font-semibold">
-            Google 캘린더와 Google Drive는 왜 연결하나요
+            Google 캘린더와 Google Drive는 왜 연결하나요?
             <svg class="faq-plus shrink-0 text-ink/60 transition-transform" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           </summary>
           <p class="max-w-2xl pb-5 pr-8 text-[15px] leading-relaxed text-ink/60">내가 동의하고 연결하면 Bot이 기본 캘린더의 일정을 읽어 질문에 답하고 빈 시간을 찾아요. 새 일정은 내가 확인한 뒤에만 넣어요. Google Drive에서는 내가 고른 파일만 읽어요. 둘 다 앱에서 언제든 연결을 끊을 수 있어요.</p>
@@ -227,7 +228,7 @@ export const landingParts = (app = APP_STORE_URL) => {
                 </details>
         <details class="group py-2">
           <summary class="focusable flex cursor-pointer items-center justify-between gap-4 rounded-xl py-4 text-left text-[17px] font-semibold">
-            내 서류는 안전한가요
+            내 서류는 안전한가요?
             <svg class="faq-plus shrink-0 text-ink/60 transition-transform" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           </summary>
           <p class="max-w-2xl pb-5 pr-8 text-[15px] leading-relaxed text-ink/60">서류는 암호화된 통신으로 주고받고, 권한을 확인해 나만 볼 수 있게 보관해요. 지원하면 고른 서류와 이름, 연락처, 프로필이 기업에 전달돼요.</p>
@@ -235,14 +236,14 @@ export const landingParts = (app = APP_STORE_URL) => {
                 </details>
         <details class="group py-2">
           <summary class="focusable flex cursor-pointer items-center justify-between gap-4 rounded-xl py-4 text-left text-[17px] font-semibold">
-            Android도 있나요
+            Android도 있나요?
             <svg class="faq-plus shrink-0 text-ink/60 transition-transform" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           </summary>
           <p class="max-w-2xl pb-5 pr-8 text-[15px] leading-relaxed text-ink/60">지금은 iPhone에서만 쓸 수 있어요.</p>
         </details>
         <details class="group py-2">
           <summary class="focusable flex cursor-pointer items-center justify-between gap-4 rounded-xl py-4 text-left text-[17px] font-semibold">
-            계정은 어떻게 지우나요
+            계정은 어떻게 지우나요?
             <svg class="faq-plus shrink-0 text-ink/60 transition-transform" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           </summary>
           <p class="max-w-2xl pb-5 pr-8 text-[15px] leading-relaxed text-ink/60">앱은 ‘마이’ › ‘계정’ › ‘회원 탈퇴’, 웹사이트는 ‘설정’ › ‘회원 탈퇴’를 누르면 돼요. Push와 Push Bot은 같은 계정이라 함께 탈퇴되고, 30일 안에 다시 로그인하면 복구할 수 있어요. 구독은 탈퇴해도 해지되지 않으니 먼저 해지해 주세요.</p>

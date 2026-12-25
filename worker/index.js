@@ -1,5 +1,5 @@
 import { ASSOCIATION_BODY, LEGAL_VERSION, LEGAL_VERSION_11, LEGAL_VERSION_14, asksLegalStatus, inviteLinkCode } from '../generated/texts.js'
-import { HOSTS, ORIGIN, STATUS_FRESH_MS, STATUS_TIMEOUT_MS, STATUS_URL } from '../src/constants.js'
+import { HOSTS, ORIGIN, STATUS_FRESH_MS, STATUS_TIMEOUT_MS, STATUS_URL, STATUS_WARN_MS } from '../src/constants.js'
 import { botPage, invitePage, landingPage, legalKindOf, legalPage, notFoundPage, supportPage } from '../src/pages.js'
 import { movedHost } from '../src/routes.js'
 
@@ -27,6 +27,12 @@ export const parseStatus = (data) => {
 
 // The last value received outlives a failed request: in this isolate, and in the edge cache where one exists.
 let last
+let warned = -Infinity
+const warnStatusFailed = (now) => {
+  if (now - warned < STATUS_WARN_MS) return
+  warned = now
+  console.warn('legal status request failed')
+}
 const CACHE_KEY = `${ORIGIN}/__legal-status`
 
 export const releaseStatus = async (url = STATUS_URL, now = Date.now()) => {
@@ -40,7 +46,10 @@ export const releaseStatus = async (url = STATUS_URL, now = Date.now()) => {
       await cache?.put(CACHE_KEY, new Response(JSON.stringify(value), { headers: { 'Cache-Control': 'max-age=31536000' } }))
       return value
     }
-  } catch {}
+    warnStatusFailed(now)
+  } catch {
+    warnStatusFailed(now)
+  }
   if (last?.url === url) return last.value
   return (await cache?.match(CACHE_KEY))?.json()
 }
@@ -119,6 +128,7 @@ const answer = async (request, env) => {
   if (url.pathname === '/first-view.js') {
     return new Response('', { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' } })
   }
+  if (url.pathname === '/favicon.ico') return env.ASSETS.fetch(new URL('/static/app-icon.png', url))
   const own = await page(url, env)
   if (own) return own
   const file = await env.ASSETS.fetch(new Request(url, { method: 'GET', headers: request.headers }))
