@@ -60,7 +60,7 @@ export const landingParts = (app = APP_STORE_URL) => {
           <h1 class="text-[1.375rem] font-bold leading-[1.25] tracking-tight sm:text-4xl md:text-[2.75rem] md:leading-[1.15] lg:text-[3.4rem]">
             쌓아온 커리어,<br>AI 에이전트 Bot이 대신 Push해요
           </h1>
-          <p class="mt-5 text-[17px] font-semibold leading-relaxed">Bot이 공고를 찾고, 서류를 쓰고 고치고, 일정을 챙겨요. 지원은 내가 직접 해요.</p>
+          <p class="mt-5 text-[17px] font-semibold leading-relaxed">Bot이 공고를 분석하고, 서류를 쓰고 고치고, 일정을 챙겨요. 지원은 내가 직접 해요.</p>
           <p class="mt-6 text-lg font-bold tracking-tight">Push Bot</p>
           <p class="text-[15px] font-semibold leading-relaxed">Push의 iPhone 앱, 취업 준비를 맡기는 AI 비서</p>
           <p class="mt-2 max-w-xl text-[15px] leading-relaxed text-ink/60">공고 분석부터 서류 수정, 지원 알림까지 맡길 수 있어요. Push는 채용 공고와 이력서를 한곳에서 보는 서비스예요. Push Bot은 Push의 iPhone 앱이고, 취업 준비를 맡기는 AI 비서예요.</p>
@@ -202,7 +202,7 @@ export const landingParts = (app = APP_STORE_URL) => {
             어떻게 로그인하나요?
             <svg class="faq-plus shrink-0 text-ink/60 transition-transform" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           </summary>
-          <p class="max-w-2xl pb-5 pr-8 text-[15px] leading-relaxed text-ink/60">Apple, Google, GitHub 계정으로 로그인하거나 휴대폰 번호로 인증번호를 받아 로그인해요.</p>
+          <p class="max-w-2xl pb-5 pr-8 text-[15px] leading-relaxed text-ink/60">휴대폰 번호로 인증번호를 받아 로그인해요. Apple, Google, GitHub 계정으로도 로그인할 수 있고, 처음에는 휴대폰 번호를 한 번 확인해요.</p>
         </details>
         <details class="group py-2">
           <summary class="focusable flex cursor-pointer items-center justify-between gap-4 rounded-xl py-4 text-left text-[17px] font-semibold">
