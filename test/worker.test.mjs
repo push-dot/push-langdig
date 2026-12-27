@@ -180,7 +180,7 @@ test('unknown addresses and leftovers of the old site', async () => {
   assert.equal((await get('/first-view.js')).status, 200)
   assert.equal((await get('/_report', { method: 'POST', body: '{}' })).status, 204)
   assert.equal((await get('/terms', { method: 'POST' })).status, 405)
-  for (const path of ['/share.png', '/images/push-bot/shot-home-v2-660.webp', '/favicon.png', '/robots.txt', '/sitemap.xml']) {
+  for (const path of ['/share.png', '/images/push-bot/shot-home-v3-660.webp', '/static/shots/home-v2-440.webp', '/static/shots/home-v2-660.webp', '/favicon.png', '/robots.txt', '/sitemap.xml']) {
     assert.equal((await get(path)).status, 200, path)
   }
 })
