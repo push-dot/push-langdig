@@ -84,7 +84,7 @@ export const landingParts = (app = APP_STORE_URL) => {
             <p class="mt-3 max-w-md text-[15px] leading-relaxed text-ink/60">채팅으로 말을 걸면 Bot이 채용 공고를 읽고 내 경험을 분석해요. 서류 작성부터 지원 관리까지 한 대화에서 이어가요.</p>
           </div>
           <div class="order-1 md:order-2">
-            <img src="/static/shots/home-660.webp" srcset="/static/shots/home-440.webp 440w, /static/shots/home-660.webp 660w" sizes="290px" width="660" height="1434" alt="회사별 Bot 여섯 개의 새 소식이 목록으로 보이는 Push Bot 앱 홈 화면" class="mx-auto w-full max-w-[290px] rounded-[1.75rem] border border-ink/10 bg-white p-2 shadow-[0_20px_50px_rgb(9_11_12/0.08)]">
+            <img src="/static/shots/home-v2-660.webp" srcset="/static/shots/home-v2-440.webp 440w, /static/shots/home-v2-660.webp 660w" sizes="290px" width="660" height="1434" alt="회사별 Bot 여섯 개의 새 소식이 목록으로 보이는 Push Bot 앱 홈 화면" class="mx-auto w-full max-w-[290px] rounded-[1.75rem] border border-ink/10 bg-white p-2 shadow-[0_20px_50px_rgb(9_11_12/0.08)]">
           </div>
         </article>
 
