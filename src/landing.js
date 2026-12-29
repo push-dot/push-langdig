@@ -282,6 +282,7 @@ ${business()}
           <a href="/terms" class="focusable text-sm text-ink/60 hover:text-ink">서비스 이용약관</a>
           <a href="/paid-terms" class="focusable text-sm text-ink/60 hover:text-ink">유료 서비스 이용약관</a>
           <a href="/support" class="focusable text-sm text-ink/60 hover:text-ink">고객센터</a>
+          <a href="?lang=en" lang="en" class="focusable text-sm text-ink/60 hover:text-ink">English</a>
         </nav>
       </div>
       <p class="mt-8 text-xs text-ink/60">© 2026 Push Bot</p>

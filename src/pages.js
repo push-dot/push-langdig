@@ -24,6 +24,7 @@ const siteHeader = `<a class="skip" href="#content">본문으로 건너뛰기</a
 const siteFooter = () => `<footer class="wrap border-t border-ink/10 py-10 text-sm text-ink/70">
 <nav aria-label="약관과 고객 지원"><ul class="flex flex-wrap gap-x-5">
 ${FOOTER_LINKS.map(([to, text]) => `<li>${link(to, text, to === '/privacy' ? 'footlink font-bold' : 'footlink')}</li>`).join('\n')}
+<li><a class="footlink" href="?lang=en" lang="en">English</a></li>
 </ul></nav>
 <address class="mt-3 not-italic"><ul class="flex flex-wrap gap-x-4 gap-y-1">
 ${businessLines(LEGAL_OPERATOR).map((line) => `<li>${e(line)}</li>`).join('\n')}
@@ -48,7 +49,7 @@ const layout = ({ title, description = DESCRIPTION, path, noindex, image = '/sha
 <meta property="og:image" content="${ORIGIN}${image}">
 <meta name="twitter:card" content="${image === '/share.png' ? 'summary_large_image' : 'summary'}">
 <link rel="canonical" href="${ORIGIN}${e(path)}">
-${noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="icon" type="image/png" href="${icon[0]}">
+${noindex ? '<meta name="robots" content="noindex">\n' : `<link rel="alternate" hreflang="ko" href="${ORIGIN}${e(path)}">\n<link rel="alternate" hreflang="en" href="${ORIGIN}${e(path)}?lang=en">\n<link rel="alternate" hreflang="x-default" href="${ORIGIN}${e(path)}">\n`}<link rel="icon" type="image/png" href="${icon[0]}">
 <link rel="apple-touch-icon" href="${icon[1]}">
 <link rel="preload" href="/static/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/site.css">

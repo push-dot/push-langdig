@@ -1,4 +1,5 @@
 // Every page the worker can render, for the font subset and the tests.
+import { englishPage } from '../src/english.js'
 import { botPage, invitePage, landingPage, legalPage, notFoundPage, supportPage } from '../src/pages.js'
 import { INVITE_COPY, LEGAL_PATH } from '../generated/texts.js'
 
@@ -13,10 +14,13 @@ export const legalStates = () =>
       .map((version) => ({ kind, version, path: `${LEGAL_PATH[kind]}/${version}`, status: version === '1.4' ? status : undefined })),
   ])
 
-export const allPages = () => [
-  landingPage(), supportPage(), botPage(), notFoundPage('/'), invitePage({ code: 'ABCD1234', origin: 'https://push.devcyjoon.tech' }),
-  ...legalStates().map(legalPage), JSON.stringify(INVITE_COPY),
-]
+export const allPages = () => {
+  const pages = [
+    landingPage(), supportPage(), botPage(), notFoundPage('/'), invitePage({ code: 'ABCD1234', origin: 'https://push.devcyjoon.tech' }),
+    ...legalStates().map(legalPage),
+  ]
+  return [...pages, ...pages.map(englishPage), JSON.stringify(INVITE_COPY)]
+}
 
 // Printable ASCII and the punctuation and digits a later date or price may bring.
 export const charsOf = (pages) => {
