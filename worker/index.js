@@ -1,6 +1,7 @@
 import { ASSOCIATION_BODY, LEGAL_VERSION, LEGAL_VERSION_11, LEGAL_VERSION_14, asksLegalStatus, inviteLinkCode } from '../generated/texts.js'
-import { inviteDevice, inviteLocale } from '../generated/invite-client.js'
+import { inviteDevice } from '../generated/invite-client.js'
 import { HOSTS, ORIGIN, STATUS_FRESH_MS, STATUS_TIMEOUT_MS, STATUS_URL, STATUS_WARN_MS } from '../src/constants.js'
+import { englishPage, keepLanguage, localeOf } from '../src/english.js'
 import { botPage, invitePage, landingPage, legalKindOf, legalPage, notFoundPage, supportPage } from '../src/pages.js'
 import { movedHost } from '../src/routes.js'
 
@@ -91,8 +92,7 @@ const page = async (url, env, asked) => {
   const invite = key.match(/^\/invite(\/[^/]+)?$/)
   if (invite) {
     const code = decode(trimmed.split('/')[2] ?? '')
-    const language = asked.get('Accept-Language')
-    const locale = language ? inviteLocale(language) : 'ko'
+    const locale = localeOf(url, asked)
     const agent = asked.get('User-Agent') ?? ''
     const device = inviteDevice(agent, 0)
     const mac = device === 'computer' && /Macintosh/i.test(agent)
@@ -141,9 +141,21 @@ const answer = async (request, env) => {
   return file.status === 404 ? html(notFoundPage('/'), 404, { 'Cache-Control': 'no-store, no-transform' }) : file
 }
 
+const inLanguage = async (response, request) => {
+  if (!response.headers.get('Content-Type')?.startsWith('text/html')) return response
+  const url = new URL(request.url)
+  const locale = localeOf(url, request.headers)
+  const korean = await response.text()
+  const body = locale === 'en' ? englishPage(korean) : korean
+  const headers = new Headers(response.headers)
+  headers.set('Content-Language', locale)
+  headers.set('Vary', 'Accept-Language')
+  return new Response(url.searchParams.get('lang') === locale ? keepLanguage(body, locale) : body, { status: response.status, headers })
+}
+
 export default {
   fetch: async (request, env) => {
-    const response = await answer(request, env)
+    const response = await inLanguage(await answer(request, env), request)
     const headers = new Headers(response.headers)
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) if (name !== 'Referrer-Policy' || !headers.has(name)) headers.set(name, value)
     headers.set('X-Release', env.RELEASE || 'dev')

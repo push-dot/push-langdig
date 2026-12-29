@@ -3,7 +3,7 @@ import { devices, expect, test } from '@playwright/test'
 import { invitePage, landingPage } from '../src/pages.js'
 
 const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
-const PAGES = ['/', '/terms', '/privacy', '/paid-terms', '/privacy-consent', '/marketing-consent', '/terms/1.1', '/support', '/bot', '/invite/ABCD1234', '/no-such-page']
+const PAGES = ['/', '/terms', '/privacy', '/paid-terms', '/privacy-consent', '/marketing-consent', '/terms/1.1', '/support', '/bot', '/invite/ABCD1234', '/no-such-page', '/?lang=en', '/terms?lang=en', '/privacy?lang=en', '/paid-terms?lang=en', '/support?lang=en', '/bot?lang=en', '/invite/ABCD1234?lang=en']
 const WIDTHS = [320, 390, 768, 1280, 1920]
 
 // The fonts and scripts arrive after the first picture, as on a slow phone net.

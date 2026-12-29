@@ -1,8 +1,7 @@
-import { INVITE_COPY, inviteDevice, inviteLocale } from '../generated/invite-client.js'
+import { INVITE_COPY, inviteDevice } from '../generated/invite-client.js'
 
-const locale = inviteLocale(navigator.language)
+const locale = document.documentElement.lang
 const copy = INVITE_COPY[locale]
-document.documentElement.lang = locale
 document.title = copy.title
 for (const node of document.querySelectorAll('[data-copy]')) node.textContent = copy[node.dataset.copy]
 document.querySelector('.qr')?.setAttribute('aria-label', copy.qrAlt)
