@@ -1,6 +1,6 @@
 // The two steps of .github/workflows/deploy.yml: `deploy` (has the Cloudflare key) and `check` (has none).
 import { execFileSync } from 'node:child_process'
-import { appendFileSync } from 'node:fs'
+import { appendFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 export const wayBack = (deployments) => {
@@ -14,7 +14,13 @@ const LIVE_PATHS = ['/', '/terms', '/privacy', '/support', '/bot', '/invite/ABCD
 const wrangler = (...args) => execFileSync('npx', ['wrangler', ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
 const toFile = (name, line) => process.env[name] && appendFileSync(process.env[name], `${line}\n`)
 
+// Draft pages are laid over a checkout for the test server only. They never go to the live site.
+export const refuseDrafts = (folder = 'src/draft') => {
+  if (existsSync(folder)) throw new Error(`${folder} holds draft pages: not deployed`)
+}
+
 const deploy = (sha) => {
+  refuseDrafts()
   let before = []
   try {
     before = JSON.parse(wrangler('deployments', 'list', '--json'))
